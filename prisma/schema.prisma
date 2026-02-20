@@ -1,0 +1,100 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String         @id @default(cuid())
+  createdAt    DateTime       @default(now())
+  conversations Conversation[]
+  patientProfile PatientProfile?
+  medicationLogs MedicationLog[]
+}
+
+model Conversation {
+  id        String    @id @default(cuid())
+  createdAt DateTime  @default(now())
+
+  userId String
+  user   User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  messages Message[]
+}
+
+enum MessageRole {
+  USER
+  ASSISTANT
+  REFUSAL
+}
+
+enum MessageClassification {
+  MEDICATION
+  DOSAGE
+  SIDE_EFFECT
+  DRUG_INTERACTION
+  SYMPTOM_GUIDANCE
+  NON_MEDICAL
+}
+
+model Message {
+  id             String                @id @default(cuid())
+  createdAt      DateTime              @default(now())
+  content        String
+  role           MessageRole
+  classification MessageClassification?
+
+  conversationId String
+  conversation   Conversation          @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  botResponseLog BotResponseLog?
+}
+
+model BotResponseLog {
+  id           String   @id @default(cuid())
+  createdAt    DateTime @default(now())
+  safetyPassed Boolean
+
+  messageId String  @unique
+  message   Message @relation(fields: [messageId], references: [id], onDelete: Cascade)
+}
+
+model PatientProfile {
+  id                String   @id @default(cuid())
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+  age               Int?
+  weight            Float?
+  conditions        String?
+  allergies         String?
+  currentMedications String?
+
+  userId String  @unique
+  user   User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model MedicationLog {
+  id             String   @id @default(cuid())
+  createdAt      DateTime @default(now())
+  startDate      DateTime
+  medicationName String
+  dosage         String
+  frequency      String
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model LoginEvent {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+
+  email     String
+  ipAddress String?
+  userAgent String?
+}
+
+

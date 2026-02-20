@@ -1,0 +1,18 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: #f8fafc;
+  --foreground: #020617;
+}
+
+body {
+  @apply bg-slate-50 text-slate-900 antialiased;
+}
+
+.chat-gradient-bg {
+  background: radial-gradient(circle at top left, #e0f2fe, transparent 60%),
+    radial-gradient(circle at bottom right, #fef9c3, transparent 55%);
+}
+
